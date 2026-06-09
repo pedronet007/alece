@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALECE 2026 · Analista Legislativo — Análise de Dados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f4ef;
+  --paper-2:#eceae2;
+  --card:#ffffff;
+  --ink:#15233c;
+  --ink-soft:#3c4a63;
+  --mute:#6b7791;
+  --navy:#12243f;
+  --navy-2:#1c3454;
+  --amber:#e3a13a;
+  --amber-deep:#b87715;
+  --teal:#1f7d72;
+  --teal-soft:#e3f1ee;
+  --rust:#bc4226;
+  --rust-soft:#fbeae5;
+  --line:#dcdacf;
+  --line-soft:#e8e6dd;
+  --shadow:0 1px 2px rgba(18,36,63,.06),0 8px 24px rgba(18,36,63,.06);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--teal)}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.15;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+/* ---------- HEADER ---------- */
+.top{background:var(--navy);color:#eef2f8;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 80% 120% at 80% 0%,#000,transparent 70%)}
+.top .wrap{position:relative;padding:26px 22px 30px}
+.brandrow{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.htitle{font-size:clamp(26px,4.4vw,40px);font-weight:700;margin:8px 0 4px;color:#fff}
+.hsub{color:#aebbd0;font-size:15px;max-width:46ch}
+.bancatag{font-family:var(--mono);font-size:12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 13px;color:#cfd9e8;white-space:nowrap}
+.bancatag b{color:var(--amber);font-weight:700}
+
+.countdown{margin-top:22px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.cd-num{font-family:var(--disp);font-weight:700;font-size:clamp(40px,8vw,68px);color:#fff;line-height:.9;letter-spacing:-.03em}
+.cd-num span{color:var(--amber)}
+.cd-cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#9fb0c9;margin-bottom:6px}
+.cd-meta{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:6px}
+.cd-meta div{font-size:13px;color:#aebbd0}
+.cd-meta b{display:block;font-family:var(--disp);font-size:17px;color:#fff;font-weight:600}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:40;background:rgba(244,244,239,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav .wrap::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:none;cursor:pointer;font-family:var(--disp);font-weight:600;
+  font-size:15px;color:var(--mute);padding:16px 16px 13px;border-bottom:2.5px solid transparent;white-space:nowrap;letter-spacing:-.01em}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-color:var(--amber)}
+.tab small{font-family:var(--mono);font-weight:500;font-size:10.5px;color:var(--mute);margin-left:5px}
+
+/* ---------- PANELS ---------- */
+.panel{display:none;padding:40px 0 80px;animation:fade .35s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lead{font-size:17px;color:var(--ink-soft);max-width:62ch;margin:0 0 28px}
+.sec-eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-deep);margin:0 0 6px}
+.sec-h{font-size:25px;font-weight:700;margin:0 0 18px}
+.divider{height:1px;background:var(--line);margin:46px 0}
+
+/* ---------- PARETO MAP ---------- */
+.intro-grid{display:grid;grid-template-columns:1.3fr .9fr;gap:22px;align-items:start}
+@media(max-width:760px){.intro-grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.note{padding:22px 24px}
+.note h3{font-size:18px;margin-bottom:8px}
+.note p{margin:0 0 10px;color:var(--ink-soft);font-size:14.5px}
+.note p:last-child{margin:0}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stat{background:var(--card);padding:18px 20px}
+.stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.stat .v{font-family:var(--disp);font-weight:700;font-size:23px;margin-top:4px}
+.stat .v small{font-size:13px;color:var(--mute);font-weight:500}
+
+.pareto-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:4px}
+.legend{display:flex;gap:16px;font-family:var(--mono);font-size:11px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dot-core{background:var(--amber)}.dot-mid{background:var(--teal)}.dot-base{background:#b9c0cf}
+
+.prio{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.prow{display:grid;grid-template-columns:26px 1fr 150px;gap:14px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.prow:hover{border-color:var(--amber);transform:translateX(2px)}
+.prow .rank{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.prow .pname{font-family:var(--disp);font-weight:600;font-size:15px}
+.prow .ptag{display:block;font-size:12px;color:var(--mute);font-weight:400;font-family:var(--body);margin-top:1px}
+.meter{height:9px;background:var(--paper-2);border-radius:6px;overflow:hidden;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.mlab{font-family:var(--mono);font-size:10.5px;color:var(--mute);text-align:right;margin-top:3px}
+@media(max-width:560px){.prow{grid-template-columns:24px 1fr;}.prow .meterbox{grid-column:1/-1}}
+
+/* prompt box */
+.prompt-wrap{margin-top:14px;border:1px solid var(--navy);border-radius:14px;overflow:hidden;background:var(--navy)}
+.prompt-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--navy-2);color:#cfd9e8;font-family:var(--mono);font-size:12px}
+.prompt-bar .dots{display:flex;gap:6px}.prompt-bar .dots b{width:10px;height:10px;border-radius:50%;display:block;background:rgba(255,255,255,.2)}
+.prompt-bar .fname{margin-left:6px;color:#9fb0c9}
+.copybtn{margin-left:auto;background:var(--amber);color:#231603;border:0;border-radius:7px;font-family:var(--mono);
+  font-size:11.5px;font-weight:700;padding:6px 12px;cursor:pointer}
+.copybtn:hover{background:#f0b04d}
+.prompt-body{margin:0;padding:18px 20px;color:#dfe6f0;font-family:var(--mono);font-size:12.5px;line-height:1.7;
+  white-space:pre-wrap;overflow-x:auto;max-height:340px;overflow-y:auto}
+.prompt-body .c{color:var(--amber)}
+.prompt-body .v{color:#7fd3c6}
+
+/* ---------- CONTENT (disciplinas) ---------- */
+.disc{margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.disc-head{display:flex;align-items:center;gap:14px;padding:17px 20px;cursor:pointer;user-select:none}
+.disc-head:hover{background:#fbfbf8}
+.disc-ix{font-family:var(--mono);font-size:12px;color:var(--mute);min-width:26px}
+.disc-title{font-family:var(--disp);font-weight:600;font-size:16.5px;flex:1}
+.chip{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;white-space:nowrap}
+.chip.core{background:#fbedd2;color:var(--amber-deep)}
+.chip.mid{background:var(--teal-soft);color:var(--teal)}
+.chip.base{background:#eceef3;color:#5b667e}
+.disc-arrow{color:var(--mute);transition:.2s;font-size:13px;font-family:var(--mono)}
+.disc.open .disc-arrow{transform:rotate(90deg)}
+.disc-body{display:none;padding:4px 20px 22px;border-top:1px solid var(--line-soft)}
+.disc.open .disc-body{display:block;animation:fade .3s ease}
+.disc-body h4{font-size:14px;font-family:var(--disp);color:var(--navy);margin:18px 0 7px;
+  display:flex;align-items:center;gap:8px}
+.disc-body h4::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--amber)}
+.disc-body p{margin:0 0 9px;font-size:14.5px;color:var(--ink-soft)}
+.disc-body ul{margin:0 0 9px;padding-left:20px}
+.disc-body li{font-size:14.5px;color:var(--ink-soft);margin-bottom:5px}
+.disc-body code{font-family:var(--mono);font-size:12.5px;background:var(--paper-2);padding:1.5px 6px;border-radius:5px;color:var(--navy-2)}
+.peg{background:var(--rust-soft);border-left:3px solid var(--rust);border-radius:0 9px 9px 0;padding:11px 15px;margin:10px 0;font-size:13.5px;color:#7a2c18}
+.peg b{color:var(--rust)}
+pre.code{font-family:var(--mono);font-size:12.5px;background:var(--navy);color:#dfe6f0;border-radius:10px;
+  padding:14px 16px;overflow-x:auto;margin:10px 0;line-height:1.65}
+pre.code .c{color:var(--amber)}pre.code .s{color:#7fd3c6}pre.code .k{color:#e98aa0}
+
+/* ---------- SIMULADOS ---------- */
+.sim-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:16px 20px;box-shadow:var(--shadow);margin-bottom:14px;position:sticky;top:54px;z-index:30}
+.sim-bar .scorebox{font-family:var(--disp);font-weight:700;font-size:20px}
+.sim-bar .scorebox small{font-family:var(--mono);font-size:11px;color:var(--mute);display:block;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.sim-prog{flex:1;min-width:120px;height:8px;background:var(--paper-2);border-radius:5px;overflow:hidden}
+.sim-prog i{display:block;height:100%;background:var(--teal);width:0;transition:.4s}
+.btn{font-family:var(--disp);font-weight:600;font-size:13.5px;border:0;border-radius:9px;padding:9px 16px;cursor:pointer}
+.btn-ghost{background:var(--paper-2);color:var(--ink)}
+.btn-ghost:hover{background:#e2e0d6}
+.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.fbtn{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  border-radius:999px;padding:6px 13px;cursor:pointer}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:14px}
+.q-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.q-no{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.q-cat{font-family:var(--mono);font-size:10.5px;background:var(--paper-2);color:#5b667e;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.q-text{font-size:15.5px;color:var(--ink);margin-bottom:15px;font-weight:500}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;transition:.12s;font-size:14.5px;color:var(--ink-soft)}
+.opt:hover{border-color:var(--navy-2);background:#fbfbf8}
+.opt .lt{font-family:var(--mono);font-weight:700;font-size:12.5px;color:var(--navy-2);min-width:16px}
+.opt.correct{background:var(--teal-soft);border-color:var(--teal);color:#16584f}
+.opt.correct .lt{color:var(--teal)}
+.opt.wrong{background:var(--rust-soft);border-color:var(--rust);color:#7a2c18}
+.opt.wrong .lt{color:var(--rust)}
+.opt.locked{cursor:default}
+.gab{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:13px;font-size:14px;color:var(--ink-soft)}
+.gab.show{display:block;animation:fade .3s ease}
+.gab .verdict{font-family:var(--disp);font-weight:700;font-size:14px;margin-bottom:5px}
+.gab .verdict.ok{color:var(--teal)}.gab .verdict.no{color:var(--rust)}
+.gab b{color:var(--ink)}
+
+/* ---------- FLASHCARDS ---------- */
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.fc{perspective:1100px;height:180px;cursor:pointer}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:18px;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc-front{background:var(--card)}
+.fc-back{background:var(--navy);color:#eef2f8;transform:rotateY(180deg)}
+.fc-cat{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-deep);margin-bottom:auto}
+.fc-back .fc-cat{color:var(--amber)}
+.fc-q{font-family:var(--disp);font-weight:600;font-size:16px;line-height:1.3}
+.fc-a{font-size:13.5px;line-height:1.55;color:#dfe6f0;overflow-y:auto}
+.fc-a code{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px}
+.fc-hint{font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:10px}
+.fc-back .fc-hint{color:#7e8ba6}
+
+footer{background:var(--navy);color:#9fb0c9;padding:30px 0;font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+footer b{color:#dfe6f0;font-family:var(--disp)}
+.disclaimer{font-size:11.5px;color:#7e8ba6;max-width:60ch;line-height:1.5}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;
+  font-family:var(--mono);font-size:12.5px;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div>
+        <div class="eyebrow">Assembleia Legislativa do Estado do Ceará · Edital 01/2026</div>
+        <h1 class="htitle">Analista Legislativo — Análise de Dados</h1>
+        <p class="hsub">Guia de estudo orientado pelo método Pareto: o foco vai para os 20% de conteúdo que respondem pela maior parte da prova.</p>
+      </div>
+      <div class="bancatag">Banca <b>IDECAN</b></div>
+    </div>
+    <div class="countdown">
+      <div>
+        <div class="cd-cap">Faltam para a prova</div>
+        <div class="cd-num"><span id="cdDays">—</span> dias</div>
+      </div>
+      <div class="cd-meta">
+        <div><b>16 ago 2026</b>Prova objetiva + discursiva</div>
+        <div><b>70 questões</b>50 específicas (peso 2)</div>
+        <div><b>R$ 6.126,48</b>30h semanais</div>
+        <div><b>10 + 20 CR</b>Vagas + reserva</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <button class="tab active" data-p="visao">Visão geral</button>
+    <button class="tab" data-p="conteudo">Conteúdo <small>11 blocos</small></button>
+    <button class="tab" data-p="simulados">Simulados <small id="simCount">0q</small></button>
+    <button class="tab" data-p="flash">Flashcards <small id="fcCount">0</small></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===================== VISÃO GERAL ===================== -->
+<section class="panel active" id="visao">
+  <div class="intro-grid">
+    <div>
+      <p class="sec-eyebrow">Como usar este guia</p>
+      <h2 class="sec-h">Estude pelos 20% que valem 80% da prova</h2>
+      <div class="card note">
+        <h3>A prova, em números</h3>
+        <p>São <b>70 questões objetivas</b> (A a E, uma correta, <b>sem desconto por erro</b>) somando 120 pontos. As <b>50 questões de Conhecimentos Específicos têm peso 2</b> — dobram na nota e concentram quase todo o esforço aqui recomendado.</p>
+        <p>Há ainda <b>2 questões discursivas</b> (até 20 linhas cada, 40 pontos) sobre temas dos específicos e <b>prova de títulos</b> (10 pontos). Aprovação: 50% do total, com mínimo em cada disciplina.</p>
+      </div>
+      <div class="prompt-wrap" style="margin-top:18px">
+        <div class="prompt-bar">
+          <span class="dots"><b></b><b></b><b></b></span>
+          <span class="fname">prompt-pareto-recursivo.txt</span>
+          <button class="copybtn" id="copyPrompt">copiar</button>
+        </div>
+        <pre class="prompt-body" id="promptText"></pre>
+      </div>
+      <p style="font-size:12.5px;color:var(--mute);margin-top:8px">Cole no seu modelo de IA preferido, troque o conteúdo entre <code style="font-family:var(--mono);font-size:11px">[ ]</code> e gere resumos, questões e flashcards de qualquer subtópico.</p>
+    </div>
+    <div>
+      <p class="sec-eyebrow">Estrutura</p>
+      <div class="stats">
+        <div class="stat"><div class="k">Objetivas</div><div class="v">70 <small>questões</small></div></div>
+        <div class="stat"><div class="k">Específicas</div><div class="v">50 <small>peso 2</small></div></div>
+        <div class="stat"><div class="k">Gerais</div><div class="v">20 <small>peso 1</small></div></div>
+        <div class="stat"><div class="k">Discursivas</div><div class="v">2 <small>40 pts</small></div></div>
+        <div class="stat"><div class="k">Inscrições até</div><div class="v">22/06 <small>2026</small></div></div>
+        <div class="stat"><div class="k">Requisito</div><div class="v">Superior <small>qualquer área</small></div></div>
+      </div>
+      <div class="card note" style="margin-top:14px">
+        <h3>O que IDECAN cobra</h3>
+        <p>Múltipla escolha com enunciados de tamanho médio e <b>pegadinhas</b> — exige leitura atenta. Tende a ser fiel ao edital, então estudo direcionado pelo programa rende muito.</p>
+        <p style="margin:0">Atenção: marcar o tipo de caderno na folha de respostas é obrigatório — esquecer zera a prova.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="pareto-head">
+    <div>
+      <p class="sec-eyebrow">Mapa de incidência</p>
+      <h2 class="sec-h">Prioridade por tópico</h2>
+    </div>
+    <div class="legend">
+      <span><i class="dot-core"></i>Núcleo (alta incidência)</span>
+      <span><i class="dot-mid"></i>Importante</span>
+      <span><i class="dot-base"></i>Base / complementar</span>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:-8px">Ordenado pelo histórico de provas de analista de dados (FGV/Cebraspe) e pelo peso no edital. Clique em um tópico para ir ao conteúdo. <span style="font-size:13px;color:var(--mute)">A IDECAN tem pouco histórico no perfil de dados — trate como hipótese de priorização.</span></p>
+  <div class="prio" id="prioList"></div>
+</section>
+
+<!-- ===================== CONTEÚDO ===================== -->
+<section class="panel" id="conteudo">
+  <p class="sec-eyebrow">Conteúdo programático comentado</p>
+  <h2 class="sec-h">Os 11 blocos da prova</h2>
+  <p class="lead">Conhecimentos específicos primeiro (peso 2), depois os gerais. Cada bloco traz os subtópicos que mais caem, exemplos práticos em Python/SQL e as pegadinhas típicas da banca.</p>
+  <div id="discList"></div>
+</section>
+
+<!-- ===================== SIMULADOS ===================== -->
+<section class="panel" id="simulados">
+  <p class="sec-eyebrow">Simulado · estilo IDECAN</p>
+  <h2 class="sec-h">Questões com gabarito comentado</h2>
+  <p class="lead">Cinco alternativas, uma correta, sem desconto por erro — como na prova. Marque, confira o comentário e acompanhe seu desempenho. Filtre por tema para treinar pontos fracos.</p>
+  <div class="sim-bar">
+    <div class="scorebox"><span id="scoreVal">0/0</span><small>acertos</small></div>
+    <div class="sim-prog"><i id="simProg"></i></div>
+    <button class="btn btn-ghost" id="resetSim">Reiniciar</button>
+  </div>
+  <div class="filterbar" id="simFilters"></div>
+  <div id="quizList"></div>
+</section>
+
+<!-- ===================== FLASHCARDS ===================== -->
+<section class="panel" id="flash">
+  <p class="sec-eyebrow">Revisão ativa</p>
+  <h2 class="sec-h">Flashcards</h2>
+  <p class="lead">Conceitos de alta densidade para revisar rápido: estatística, métricas de ML, LGPD/LAI e fundamentos. Clique para virar.</p>
+  <div class="filterbar" id="fcFilters"></div>
+  <div class="fc-grid" id="fcGrid"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b>ALECE 2026 · Analista de Dados</b><br>
+      Guia de estudos não oficial. Confira sempre o edital em idecan.org.br.
+    </div>
+    <div class="disclaimer">
+      Conteúdo baseado no Edital nº 01/2026 (Anexo II). A priorização "o que mais cai" é hipótese a partir de provas FGV/Cebraspe do perfil de dados, não garantia estatística sobre a IDECAN.
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============== DADOS ============== */
+const PROMPT = `Você é PARETO-MENTOR, especialista em otimizar estudos pela
+regra de Pareto (80/20) aplicada de forma recursiva.
+
+<c>CONTEXTO</c>
+Concurso: ALECE 2026 — Analista Legislativo, Análise de Dados
+Banca: IDECAN | Específicas: 50 questões (peso 2)
+Vou colar o conteúdo programático abaixo: <v>[COLAR EDITAL]</v>
+Tenho <v>[X]</v> semanas até 16/08/2026.
+
+<c>NÍVEL 1 — PARETO MACRO</c>
+1. Identifique os 20% de tópicos que geram ~80% das questões
+   deste perfil de prova. Justifique pela incidência histórica.
+
+<c>NÍVEL 2 — PARETO RECURSIVO</c>
+2. Dentro de CADA tópico do Nível 1, reaplique o 80/20:
+   quais subtópicos explicam 80% daquele tópico?
+3. Para cada subtópico entregue: definição curta, a pegadinha
+   mais comum da banca, 1 exemplo prático e 1 questão-modelo
+   (A–E) com gabarito comentado.
+
+<c>NÍVEL 3 — REFINO ITERATIVO</c>
+4. Ao final, pergunte qual subtópico devo aprofundar e repita
+   o processo recursivamente nele.
+5. Gere 10 flashcards e 5 questões de simulado por subtópico.`;
+
+const PRIO = [
+  {n:"SQL & Banco de Dados",t:"Consultas, joins, agregação, modelagem",w:96,c:"core",go:8},
+  {n:"Estatística & EDA",t:"Descritiva, distribuições, correlação",w:90,c:"core",go:4},
+  {n:"Classificação & Predição",t:"Métricas, overfitting, regressão, árvores",w:88,c:"core",go:5},
+  {n:"LGPD & LAI",t:"Bases legais, anonimização, prazos",w:84,c:"core",go:3},
+  {n:"Python para dados",t:"pandas, numpy, scikit-learn",w:80,c:"core",go:8},
+  {n:"Agrupamento & redução",t:"K-means, DBSCAN, PCA, t-SNE",w:70,c:"mid",go:4},
+  {n:"Fundamentos & ETL",t:"Tipos de dado, ciclo de vida, web scraping",w:66,c:"mid",go:0},
+  {n:"Qualidade & Governança",t:"Missing, outliers, metadados, linhagem",w:58,c:"mid",go:2},
+  {n:"PLN no Legislativo",t:"Extração, sentimentos, similaridade",w:46,c:"mid",go:6},
+  {n:"Ética & XAI",t:"Vieses, explicabilidade, reprodutibilidade",w:40,c:"base",go:9},
+  {n:"Informática & IA",t:"Segurança, prompts, M365",w:38,c:"base",go:10},
+  {n:"Legislação interna ALECE",t:"Regimento, ética dos servidores",w:34,c:"base",go:10},
+];
+const CW={core:"var(--amber)",mid:"var(--teal)",base:"#b9c0cf"};
+
+const DISC = [
+ {ix:"01",t:"Fundamentos de Ciência de Dados",lvl:"mid",lab:"Importante",body:`
+  <p>A base conceitual que abre toda prova de dados. Domine a cadeia <b>dado → informação → conhecimento</b> e a tipologia dos dados, porque distratores vivem aqui.</p>
+  <h4>Tipos de dados</h4>
+  <ul>
+   <li><b>Estruturados</b> — tabelas relacionais, esquema fixo (linhas/colunas).</li>
+   <li><b>Semiestruturados</b> — têm marcação mas não esquema rígido: <code>JSON</code>, <code>XML</code>, CSV irregular.</li>
+   <li><b>Não estruturados</b> — texto livre, PDFs, imagens, áudio, logs.</li>
+  </ul>
+  <h4>Ciclo de vida do dado</h4>
+  <p>Coleta → armazenamento → processamento → análise → visualização → <b>descarte</b>. A etapa de descarte costuma ser esquecida e é alvo de pegadinha.</p>
+  <div class="peg"><b>Pegadinha:</b> JSON e XML são <i>semiestruturados</i>, não estruturados. "Possuir marcação/tags" ≠ "ter esquema rígido de banco relacional".</div>`},
+
+ {ix:"02",t:"Coleta e Integração de Dados",lvl:"mid",lab:"Importante",body:`
+  <p>Como os dados chegam ao analista. No Legislativo: diários oficiais, proposições, sistemas de votação, dados orçamentários.</p>
+  <h4>ETL — a ordem importa</h4>
+  <p><b>E</b>xtract → <b>T</b>ransform → <b>L</b>oad. Em arquiteturas modernas de data lake aparece o <b>ELT</b> (carrega cru, transforma depois) — saiba diferenciar.</p>
+  <h4>Web scraping e APIs</h4>
+  <ul>
+   <li><b>Scraping</b> — extração de páginas HTML quando não há API.</li>
+   <li><b>API</b> — interface estruturada (geralmente JSON), preferível ao scraping.</li>
+  </ul>
+  <pre class="code"><span class="c"># scraping básico</span>
+<span class="k">import</span> requests, bs4
+html = requests.get(url).text
+sopa = bs4.BeautifulSoup(html, <span class="s">"html.parser"</span>)</pre>
+  <div class="peg"><b>Pegadinha:</b> a sequência é Extract → Transform → Load. Inverter Transform e Load é o erro clássico.</div>`},
+
+ {ix:"03",t:"Qualidade, Integridade e Governança",lvl:"mid",lab:"Importante",body:`
+  <h4>Dimensões da qualidade</h4>
+  <p>Precisão, completude, consistência e atualidade. Decore as quatro — viram itens de "assinale a alternativa que NÃO é dimensão de qualidade".</p>
+  <h4>Limpeza e pré-processamento</h4>
+  <ul>
+   <li><b>Missing values</b> — remoção ou imputação (média, mediana, moda, modelo).</li>
+   <li><b>Outliers</b> — detecção por IQR, z-score, boxplot.</li>
+   <li><b>Padronização</b> — normalização e escalonamento de variáveis.</li>
+  </ul>
+  <h4>Governança</h4>
+  <p><b>Catálogo de dados</b> (inventário), <b>linhagem</b> (de onde veio e como foi transformado) e <b>metadados</b> (dados sobre os dados).</p>
+  <div class="peg"><b>Pegadinha:</b> imputar pela <i>mediana</i> resiste a outliers; pela <i>média</i> não. Confundir os dois derruba a questão.</div>`},
+
+ {ix:"04",t:"Estatística para Padrões e Agrupamento",lvl:"core",lab:"Núcleo",body:`
+  <p>Um dos blocos que mais cai. Misture estatística descritiva com clustering e redução de dimensionalidade.</p>
+  <h4>Estatística descritiva</h4>
+  <ul>
+   <li><b>Posição:</b> média, mediana, moda. A <b>mediana</b> é robusta a outliers.</li>
+   <li><b>Dispersão:</b> variância, desvio-padrão, amplitude, coeficiente de variação.</li>
+   <li><b>Correlação:</b> mede associação; varia de -1 a 1. Correlação ≠ causalidade.</li>
+  </ul>
+  <h4>Agrupamento (não supervisionado)</h4>
+  <ul>
+   <li><b>K-means</b> — exige definir <i>k</i>; sensível a outliers e à escala.</li>
+   <li><b>DBSCAN</b> — baseado em densidade; identifica ruído; não precisa de <i>k</i>.</li>
+   <li><b>Hierárquico</b> — gera dendrograma.</li>
+  </ul>
+  <h4>Redução de dimensionalidade</h4>
+  <p><b>PCA</b> (linear, componentes principais) e <b>t-SNE</b> (não linear, visualização).</p>
+  <div class="peg"><b>Pegadinha:</b> clustering é aprendizado <i>não supervisionado</i> (sem rótulo). Classificação é supervisionado. Não troque.</div>`},
+
+ {ix:"05",t:"Classificação e Predição de Dados",lvl:"core",lab:"Núcleo",body:`
+  <p>Coração do machine learning na prova. As <b>métricas</b> e os conceitos de <b>overfitting</b> são quase certeza.</p>
+  <h4>Modelos</h4>
+  <p>Regressão linear (saída contínua) e logística (classificação); árvores de decisão, Random Forest, XGBoost.</p>
+  <h4>Matriz de confusão e métricas</h4>
+  <ul>
+   <li><b>Acurácia</b> = (VP+VN)/total — engana em classes desbalanceadas.</li>
+   <li><b>Precisão</b> = VP/(VP+FP) — dos previstos positivos, quantos acertou.</li>
+   <li><b>Recall/Revocação</b> = VP/(VP+FN) — dos positivos reais, quantos achou.</li>
+   <li><b>F1-score</b> = média <b>harmônica</b> de precisão e recall.</li>
+  </ul>
+  <h4>Overfitting × underfitting</h4>
+  <p><b>Overfitting:</b> ótimo no treino, ruim no teste (decorou). <b>Underfitting:</b> ruim em ambos (simples demais). Combate-se overfitting com <b>validação cruzada (k-fold)</b>, regularização e mais dados.</p>
+  <div class="peg"><b>Pegadinha:</b> F1 é média <i>harmônica</i>, não aritmética. E acurácia alta com classe rara não significa bom modelo — olhe recall.</div>`},
+
+ {ix:"06",t:"Processamento de Dados Não Estruturados (PLN)",lvl:"mid",lab:"Importante",body:`
+  <p>PLN aplicado a textos legislativos: proposições, diários, pareceres.</p>
+  <h4>Tarefas típicas</h4>
+  <ul>
+   <li><b>Extração de informação</b> de PDFs e digitalizações (OCR quando escaneado).</li>
+   <li><b>Análise de sentimentos</b> e de <b>tópicos</b>.</li>
+   <li><b>Similaridade textual</b> — TF-IDF, embeddings, similaridade do cosseno.</li>
+  </ul>
+  <h4>Pré-processamento de texto</h4>
+  <p>Tokenização, remoção de <i>stopwords</i>, stemming/lematização, vetorização.</p>
+  <div class="peg"><b>Pegadinha:</b> documento escaneado é imagem — precisa de <b>OCR</b> antes do PLN. PDF "nativo" de texto, não.</div>`},
+
+ {ix:"07",t:"Otimização de Processos e Decisão",lvl:"mid",lab:"Importante",body:`
+  <h4>Séries temporais</h4>
+  <p>Tramitação legislativa e orçamento ao longo do tempo: tendência, sazonalidade, previsão.</p>
+  <h4>Visualização e dashboards</h4>
+  <p>Ferramentas citadas no edital: <b>Power BI, Tableau, Metabase</b>. Saiba o papel de cada uma e princípios de comunicação visual (gráfico certo para cada dado).</p>
+  <div class="peg"><b>Pegadinha:</b> gráfico de pizza serve a poucas categorias proporcionais; série temporal pede gráfico de linha, não pizza.</div>`},
+
+ {ix:"08",t:"Ferramentas e Tecnologias (Python · SQL · Git)",lvl:"core",lab:"Núcleo",body:`
+  <p>Aqui o seu lado programador joga a favor. SQL e Python são os mais cobrados do perfil.</p>
+  <h4>SQL essencial</h4>
+  <ul>
+   <li><code>WHERE</code> filtra linhas; <code>HAVING</code> filtra grupos (após <code>GROUP BY</code>).</li>
+   <li><code>INNER JOIN</code> só correspondências; <code>LEFT JOIN</code> mantém todos da esquerda.</li>
+   <li>Ordem lógica: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.</li>
+  </ul>
+  <pre class="code"><span class="c">-- proposições por ano, só anos com +10</span>
+<span class="k">SELECT</span> ano, <span class="k">COUNT</span>(*) <span class="k">AS</span> total
+<span class="k">FROM</span> proposicoes
+<span class="k">GROUP BY</span> ano
+<span class="k">HAVING</span> <span class="k">COUNT</span>(*) > <span class="s">10</span>
+<span class="k">ORDER BY</span> total <span class="k">DESC</span>;</pre>
+  <h4>Python para dados</h4>
+  <p><code>pandas</code> (DataFrame, groupby, merge), <code>numpy</code> (arrays), <code>scikit-learn</code> (modelos), <code>matplotlib/seaborn</code> (gráficos).</p>
+  <pre class="code"><span class="k">import</span> pandas <span class="k">as</span> pd
+df = pd.read_csv(<span class="s">"votacoes.csv"</span>)
+df.groupby(<span class="s">"partido"</span>)[<span class="s">"voto"</span>].count()</pre>
+  <h4>Git e notebooks</h4>
+  <p>Versionamento (commit, branch, merge), Jupyter/Colab para análise reproduzível.</p>
+  <div class="peg"><b>Pegadinha:</b> <code>WHERE</code> não enxerga funções de agregação — filtro pós-agregação é <code>HAVING</code>.</div>`},
+
+ {ix:"09",t:"Ética e Boas Práticas em Ciência de Dados",lvl:"base",lab:"Base",body:`
+  <ul>
+   <li><b>Vieses algorítmicos</b> — modelo reproduz desigualdades dos dados de treino; equidade (fairness).</li>
+   <li><b>XAI / explicabilidade</b> — tornar decisões do modelo compreensíveis (transparência).</li>
+   <li><b>Reprodutibilidade</b> — mesmo código + mesmos dados = mesmo resultado (versionamento, seeds, ambiente).</li>
+  </ul>
+  <div class="peg"><b>Pegadinha:</b> retirar a variável "raça" não elimina viés — outras variáveis podem ser <i>proxies</i>. Cuidado com a alternativa "basta remover o atributo sensível".</div>`},
+
+ {ix:"10",t:"Legislação e Conformidade — LGPD & LAI",lvl:"core",lab:"Núcleo",body:`
+  <p>Cai tanto nos específicos quanto nos gerais. Memorize prazos, conceitos e bases legais.</p>
+  <h4>LGPD — Lei 13.709/2018</h4>
+  <ul>
+   <li><b>10 bases legais</b> autorizam o tratamento (consentimento é só uma delas).</li>
+   <li><b>Anonimização</b> — dado deixa de ser pessoal e <b>sai do escopo</b> da LGPD.</li>
+   <li><b>Pseudonimização</b> — ainda é dado pessoal (reversível com info adicional).</li>
+   <li>Fiscalização: <b>ANPD</b>. Multa de até 2% do faturamento, limitada a R$ 50 mi por infração.</li>
+  </ul>
+  <h4>LAI — Lei 12.527/2011</h4>
+  <ul>
+   <li>Regra é a <b>publicidade</b>; sigilo é exceção.</li>
+   <li>Resposta ao pedido em <b>20 dias, prorrogáveis por mais 10</b>.</li>
+   <li>Transparência <b>ativa</b> (divulga por iniciativa) × <b>passiva</b> (responde a pedido).</li>
+  </ul>
+  <div class="peg"><b>Pegadinha:</b> dado <i>anonimizado</i> ≠ <i>pseudonimizado</i>. Só o anonimizado escapa da LGPD. Trocar os dois é o erro nº 1.</div>`},
+
+ {ix:"11",t:"Conhecimentos Gerais — Informática, Legislação e Português",lvl:"base",lab:"Base",body:`
+  <p>20 questões (peso 1). Não negligencie: há nota mínima por disciplina.</p>
+  <h4>Noções de Informática (5q)</h4>
+  <p>Hardware, Windows/Linux, MSOffice M365, planilhas (fórmulas, funções), segurança (backup, antivírus, malwares, assinatura digital) e <b>tecnologias emergentes: IA e técnicas de prompts</b>.</p>
+  <h4>Legislação e Ética (5q)</h4>
+  <p>LGPD, LAI, princípios da Administração (legalidade, impessoalidade, moralidade, publicidade, eficiência — <b>LIMPE</b>) e a <b>legislação interna da ALECE</b>: Regimento Interno (Res. 751/2022), Código de Ética e Conduta dos Servidores (Res. 783/2026), Estatuto (Lei 9.826/1974).</p>
+  <h4>Língua Portuguesa (10q)</h4>
+  <p>Interpretação de texto, sintaxe (concordância, regência, crase, pontuação), morfologia e norma-padrão.</p>
+  <div class="peg"><b>Pegadinha:</b> decore o mnemônico <b>LIMPE</b> para os princípios constitucionais da Administração Pública (art. 37, CF).</div>`},
+];
+
+const QUESTIONS = [
+ {cat:"SQL",q:"Em SQL, para filtrar grupos resultantes de uma agregação com GROUP BY, utiliza-se a cláusula:",o:["WHERE","HAVING","ORDER BY","DISTINCT","LIMIT"],a:1,e:"<b>HAVING</b> filtra após o agrupamento e enxerga funções de agregação (ex.: COUNT(*)>10). O WHERE atua antes, sobre linhas individuais, e não aceita agregações."},
+ {cat:"SQL",q:"Um LEFT JOIN entre as tabelas A e B retorna:",o:["Apenas linhas com correspondência em ambas","Todas as linhas de A e as correspondentes de B (NULL quando não houver)","Todas as linhas de B e as correspondentes de A","O produto cartesiano de A e B","Apenas linhas sem correspondência"],a:1,e:"O <b>LEFT JOIN</b> preserva todas as linhas da tabela à esquerda (A); onde não há correspondência em B, os campos de B vêm como NULL. Só correspondências em ambas seria INNER JOIN."},
+ {cat:"Estatística",q:"Uma base de salários contém alguns valores extremamente altos (outliers). Qual medida de tendência central é menos afetada por eles?",o:["Média aritmética","Mediana","Amplitude","Desvio-padrão","Variância"],a:1,e:"A <b>mediana</b> é robusta a outliers, pois depende da posição central, não da magnitude dos valores. A média é puxada pelos extremos; amplitude, desvio e variância são de dispersão, não de posição."},
+ {cat:"Estatística",q:"Sobre coeficiente de correlação de Pearson, é correto afirmar:",o:["Varia de 0 a 100","Mede relação de causa e efeito","Varia de -1 a 1 e mede associação linear","Só existe para variáveis categóricas","É sempre igual à covariância"],a:2,e:"Pearson varia de <b>-1 a 1</b> e mede a <b>associação linear</b> entre variáveis quantitativas. Correlação não implica causalidade — pegadinha clássica."},
+ {cat:"Machine Learning",q:"Em uma matriz de confusão, o RECALL (revocação) de uma classe é definido como:",o:["VP / (VP + FP)","VP / (VP + FN)","(VP + VN) / total","VN / (VN + FP)","2·P·R / (P + R)"],a:1,e:"<b>Recall = VP/(VP+FN)</b>: dos positivos reais, a proporção corretamente identificada. VP/(VP+FP) é a precisão; (VP+VN)/total é a acurácia; a última fórmula é o F1."},
+ {cat:"Machine Learning",q:"Um modelo apresenta acurácia de 99% no conjunto de treino, mas apenas 62% em dados novos. Esse cenário caracteriza:",o:["Underfitting","Overfitting","Vazamento de dados resolvido","Balanceamento de classes","Subamostragem"],a:1,e:"<b>Overfitting</b>: o modelo decorou o treino e não generaliza. Combate-se com validação cruzada, regularização, mais dados ou modelos mais simples. Underfitting seria desempenho ruim em ambos."},
+ {cat:"Machine Learning",q:"O F1-score corresponde à:",o:["Média aritmética entre precisão e recall","Média harmônica entre precisão e recall","Soma de verdadeiros positivos e negativos","Razão entre acurácia e erro","Área sob a curva ROC"],a:1,e:"O <b>F1 é a média harmônica</b> de precisão e recall, penalizando desequilíbrios entre as duas. A área sob a curva é o AUC-ROC, métrica distinta."},
+ {cat:"Machine Learning",q:"O algoritmo K-means é classificado como:",o:["Aprendizado supervisionado de classificação","Aprendizado não supervisionado de agrupamento","Aprendizado por reforço","Regressão linear regularizada","Modelo de série temporal"],a:1,e:"K-means é <b>não supervisionado</b> (sem rótulos) e faz <b>agrupamento</b> (clustering). Exige definir k previamente e é sensível à escala e a outliers."},
+ {cat:"Machine Learning",q:"Para reduzir a dimensionalidade de um conjunto preservando a maior variância possível em componentes lineares, usa-se:",o:["K-means","PCA","Regressão logística","DBSCAN","Random Forest"],a:1,e:"O <b>PCA</b> (Análise de Componentes Principais) projeta os dados em componentes que maximizam a variância. t-SNE também reduz dimensão, mas de forma não linear e voltado à visualização."},
+ {cat:"LGPD/LAI",q:"Conforme a LGPD, sobre dado anonimizado, é correto afirmar que:",o:["Continua sendo dado pessoal sujeito à lei","Deixa de ser dado pessoal e, em regra, sai do escopo da LGPD","É sempre reversível com informação adicional","Equivale à pseudonimização","Só pode ser tratado com consentimento"],a:1,e:"Dado <b>anonimizado</b> não permite identificar o titular e, em regra, <b>não é dado pessoal</b> — saindo do escopo da LGPD. Já o <b>pseudonimizado</b> continua sendo dado pessoal, pois é reversível."},
+ {cat:"LGPD/LAI",q:"Sobre as bases legais para tratamento de dados na LGPD:",o:["O consentimento é a única base admitida","Existem várias bases legais, sendo o consentimento apenas uma delas","Só órgãos privados precisam de base legal","A LAI substitui as bases legais da LGPD","Não há base legal para o setor público"],a:1,e:"A LGPD prevê <b>dez bases legais</b> (art. 7º). O consentimento é apenas uma; cumprimento de obrigação legal, execução de políticas públicas e legítimo interesse são outras. Achar que tudo exige consentimento é erro comum."},
+ {cat:"LGPD/LAI",q:"Pela Lei de Acesso à Informação (LAI), o prazo para resposta a um pedido de informação é de:",o:["10 dias, improrrogáveis","20 dias, prorrogáveis por mais 10","30 dias, prorrogáveis por mais 30","48 horas","90 dias"],a:1,e:"A LAI fixa <b>20 dias</b> para resposta, <b>prorrogáveis por mais 10</b> mediante justificativa. A regra geral é a publicidade; o sigilo é exceção."},
+ {cat:"Fundamentos",q:"Arquivos no formato JSON e XML são classificados como dados:",o:["Estruturados","Semiestruturados","Não estruturados","Binários puros","Relacionais"],a:1,e:"JSON e XML são <b>semiestruturados</b>: possuem marcação/organização (chaves, tags), mas não um esquema relacional rígido. Estruturado seria uma tabela; não estruturado seria texto livre ou imagem."},
+ {cat:"Fundamentos",q:"A sequência correta das etapas de um processo de ETL é:",o:["Transform, Extract, Load","Extract, Load, Transform","Extract, Transform, Load","Load, Transform, Extract","Transform, Load, Extract"],a:2,e:"ETL = <b>Extract → Transform → Load</b>: extrai da fonte, transforma/limpa e carrega no destino. ELT (carregar antes de transformar) é variação comum em data lakes, mas o ETL clássico segue essa ordem."},
+ {cat:"Qualidade",q:"Não é considerada uma dimensão clássica da qualidade de dados:",o:["Precisão","Completude","Consistência","Atualidade","Compressão"],a:4,e:"As dimensões clássicas incluem precisão, completude, consistência e atualidade. <b>Compressão</b> é técnica de armazenamento, não dimensão de qualidade."},
+ {cat:"Qualidade",q:"Para imputar valores faltantes em uma variável numérica com presença de outliers, a estatística mais robusta é a:",o:["Média","Mediana","Soma","Variância","Amplitude"],a:1,e:"A <b>mediana</b> resiste a outliers e é preferível à média para imputação quando há valores extremos, evitando distorcer o preenchimento."},
+ {cat:"Python",q:"Em pandas, o método usado para agregar dados por categoria, somando ou contando valores por grupo, é:",o:["df.merge()","df.groupby()","df.pivot_table().T apenas","df.dropna()","df.melt()"],a:1,e:"<b>groupby()</b> agrupa por uma ou mais colunas e aplica agregações (count, sum, mean). merge() junta DataFrames; dropna() remove ausentes; melt() faz unpivot."},
+ {cat:"Python",q:"No ecossistema Python para ciência de dados, a biblioteca voltada a modelos de machine learning (classificação, regressão, clustering) é:",o:["matplotlib","numpy","scikit-learn","requests","beautifulsoup"],a:2,e:"<b>scikit-learn</b> reúne algoritmos de ML. matplotlib é visualização; numpy é computação numérica; requests/beautifulsoup são para coleta web."},
+ {cat:"PLN",q:"Para aplicar PLN ao conteúdo de um documento legislativo que foi digitalizado (escaneado como imagem), a etapa indispensável antes da análise textual é:",o:["Normalização de variáveis","OCR (reconhecimento óptico de caracteres)","Validação cruzada","Balanceamento de classes","PCA"],a:1,e:"Documento escaneado é imagem; é preciso aplicar <b>OCR</b> para extrair o texto antes de qualquer processamento de linguagem natural. As demais são etapas de modelagem, não de extração de texto."},
+ {cat:"Ética",q:"Sobre viés algorítmico, assinale a afirmativa correta:",o:["Remover o atributo sensível (ex.: raça) sempre elimina o viés","Modelos podem reproduzir desigualdades presentes nos dados de treino","Viés só ocorre em aprendizado não supervisionado","Explicabilidade e viés são sinônimos","Modelos auditáveis nunca apresentam viés"],a:1,e:"Modelos <b>aprendem padrões dos dados</b>, inclusive desigualdades históricas. Remover o atributo sensível não basta, pois outras variáveis podem atuar como <i>proxies</i> dele."},
+ {cat:"Informática",q:"Entre as técnicas de elaboração de prompts para modelos de IA, fornecer exemplos de entrada e saída dentro do próprio prompt é conhecido como:",o:["Zero-shot","Few-shot","Fine-tuning","Web scraping","Overfitting"],a:1,e:"<b>Few-shot</b>: incluem-se alguns exemplos no prompt para guiar o modelo. Zero-shot não traz exemplos; fine-tuning é re-treinar o modelo (fora do prompt)."},
+ {cat:"Informática",q:"Em segurança da informação, o princípio que garante que a informação não seja acessada por pessoas não autorizadas é a:",o:["Disponibilidade","Integridade","Confidencialidade","Redundância","Escalabilidade"],a:2,e:"<b>Confidencialidade</b> trata do acesso restrito a quem é autorizado. Integridade garante que o dado não seja alterado indevidamente; disponibilidade, que esteja acessível quando necessário (tríade CID)."},
+ {cat:"Legislação ALECE",q:"O Regimento Interno da Assembleia Legislativa do Estado do Ceará, cobrado no edital, é instituído pela:",o:["Lei 9.826/1974","Resolução 751/2022","Resolução 783/2026","Lei 17.091/2019","Resolução 546/2006"],a:1,e:"O <b>Regimento Interno</b> da ALECE é a <b>Resolução nº 751/2022</b>. A Lei 9.826/1974 é o Estatuto; a Res. 783/2026 é o Código de Ética e Conduta dos Servidores; a Res. 546/2006 é o Código de Ética e Decoro Parlamentar."},
+ {cat:"Legislação ALECE",q:"Os princípios expressos da Administração Pública no art. 37 da Constituição (mnemônico LIMPE) são:",o:["Legalidade, isonomia, moralidade, publicidade, economicidade","Legalidade, impessoalidade, moralidade, publicidade, eficiência","Liberdade, impessoalidade, moralidade, proporcionalidade, eficiência","Legalidade, impessoalidade, motivação, publicidade, eficácia","Legalidade, igualdade, mérito, publicidade, eficiência"],a:1,e:"<b>LIMPE</b> = Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência. Isonomia, economicidade e motivação são princípios relevantes, mas não compõem o rol expresso do caput do art. 37."},
+];
+
+const FLASH = [
+ {cat:"Estatística",q:"Qual medida de posição resiste a outliers?",a:"A <b>mediana</b> — depende da posição central, não da magnitude. A média é sensível a valores extremos."},
+ {cat:"Estatística",q:"Intervalo do coeficiente de correlação de Pearson?",a:"De <code>-1</code> a <code>+1</code>. Mede associação <b>linear</b>; não implica causalidade."},
+ {cat:"Machine Learning",q:"Fórmula da Precisão",a:"<b>Precisão = VP / (VP + FP)</b><br>Dos previstos como positivos, quantos realmente eram."},
+ {cat:"Machine Learning",q:"Fórmula do Recall",a:"<b>Recall = VP / (VP + FN)</b><br>Dos positivos reais, quantos o modelo encontrou."},
+ {cat:"Machine Learning",q:"O que é o F1-score?",a:"Média <b>harmônica</b> entre precisão e recall. Penaliza desequilíbrio entre as duas."},
+ {cat:"Machine Learning",q:"Overfitting vs. Underfitting",a:"<b>Over:</b> ótimo no treino, ruim no teste (decorou).<br><b>Under:</b> ruim em ambos (simples demais)."},
+ {cat:"Machine Learning",q:"K-means é supervisionado ou não?",a:"<b>Não supervisionado</b> (agrupamento). Exige definir <code>k</code>; sensível a escala e outliers."},
+ {cat:"Machine Learning",q:"Para que serve a validação cruzada (k-fold)?",a:"Avaliar a generalização do modelo dividindo os dados em <code>k</code> partes — combate o overfitting."},
+ {cat:"Machine Learning",q:"PCA serve para quê?",a:"<b>Redução de dimensionalidade</b> linear, preservando a maior variância em componentes principais."},
+ {cat:"LGPD/LAI",q:"Anonimização × Pseudonimização",a:"<b>Anonimizado:</b> não é dado pessoal, sai da LGPD.<br><b>Pseudonimizado:</b> ainda é dado pessoal (reversível)."},
+ {cat:"LGPD/LAI",q:"Quantas bases legais a LGPD prevê?",a:"<b>Dez</b> (art. 7º). O consentimento é apenas uma delas."},
+ {cat:"LGPD/LAI",q:"Prazo de resposta da LAI",a:"<b>20 dias</b>, prorrogáveis por mais <b>10</b>. Regra: publicidade; sigilo é exceção."},
+ {cat:"LGPD/LAI",q:"Quem fiscaliza a LGPD?",a:"A <b>ANPD</b> (Autoridade Nacional de Proteção de Dados). Multa até 2% do faturamento, limitada a R$ 50 mi/infração."},
+ {cat:"SQL",q:"WHERE × HAVING",a:"<b>WHERE</b> filtra linhas (antes de agrupar).<br><b>HAVING</b> filtra grupos (após GROUP BY, aceita agregações)."},
+ {cat:"SQL",q:"INNER JOIN × LEFT JOIN",a:"<b>INNER:</b> só correspondências em ambas.<br><b>LEFT:</b> todas da esquerda + correspondentes (NULL se faltar)."},
+ {cat:"Fundamentos",q:"JSON e XML são que tipo de dado?",a:"<b>Semiestruturados</b> — têm marcação, mas não esquema relacional rígido."},
+ {cat:"Fundamentos",q:"Ordem do ETL",a:"<b>E</b>xtract → <b>T</b>ransform → <b>L</b>oad. (ELT inverte transform e load.)"},
+ {cat:"Python",q:"Biblioteca Python de ML",a:"<code>scikit-learn</code> — classificação, regressão, clustering, métricas e validação."},
+ {cat:"Python",q:"Como agregar por grupo em pandas?",a:"<code>df.groupby(\"coluna\")</code> + agregação (count, sum, mean)."},
+ {cat:"Ética",q:"Remover o atributo sensível elimina o viés?",a:"<b>Não.</b> Outras variáveis podem ser <i>proxies</i>. Viés vem dos dados de treino."},
+ {cat:"Informática",q:"Few-shot prompting",a:"Incluir <b>exemplos</b> de entrada/saída no prompt. Zero-shot = sem exemplos."},
+ {cat:"Legislação ALECE",q:"Regimento Interno da ALECE",a:"<b>Resolução nº 751/2022</b>. (Estatuto = Lei 9.826/74; Ética dos servidores = Res. 783/2026.)"},
+ {cat:"Legislação ALECE",q:"Princípios da Adm. Pública (art. 37)",a:"<b>LIMPE</b>: Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência."},
+];
+
+/* ============== RENDER ============== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const tabIds=["visao","conteudo","simulados","flash"];
+
+/* tabs */
+$$(".tab").forEach(t=>t.onclick=()=>{
+  $$(".tab").forEach(x=>x.classList.remove("active"));
+  $$(".panel").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  $("#"+t.dataset.p).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* countdown */
+(function(){
+  const exam=new Date("2026-08-16T14:00:00-03:00");
+  const d=Math.max(0,Math.ceil((exam-new Date())/864e5));
+  $("#cdDays").textContent=d;
+})();
+
+/* prompt */
+$("#promptText").innerHTML=PROMPT
+  .replace(/<c>/g,'<span class="c">').replace(/<\/c>/g,'</span>')
+  .replace(/<v>/g,'<span class="v">').replace(/<\/v>/g,'</span>');
+$("#copyPrompt").onclick=()=>{
+  navigator.clipboard.writeText(PROMPT.replace(/<\/?[cv]>/g,'')).then(()=>toast("Prompt copiado"),()=>toast("Selecione e copie manualmente"));
+};
+
+/* pareto map */
+$("#prioList").innerHTML=PRIO.map((p,i)=>`
+  <div class="prow" data-go="${p.go}">
+    <span class="rank">${String(i+1).padStart(2,'0')}</span>
+    <span><span class="pname">${p.n}</span><span class="ptag">${p.t}</span></span>
+    <span class="meterbox"><span class="meter"><i style="width:${p.w}%;background:${CW[p.c]}"></i></span><span class="mlab">${p.w}</span></span>
+  </div>`).join("");
+$$(".prow").forEach(r=>r.onclick=()=>{
+  $$(".tab")[1].click();
+  setTimeout(()=>{const d=$$(".disc")[+r.dataset.go];if(d){d.classList.add("open");d.scrollIntoView({behavior:"smooth",block:"center"});}},120);
+});
+
+/* disciplinas */
+const lvlmap={core:"chip core",mid:"chip mid",base:"chip base"};
+$("#discList").innerHTML=DISC.map(d=>`
+  <div class="disc">
+    <div class="disc-head">
+      <span class="disc-ix">${d.ix}</span>
+      <span class="disc-title">${d.t}</span>
+      <span class="${lvlmap[d.lvl]}">${d.lab}</span>
+      <span class="disc-arrow">▶</span>
+    </div>
+    <div class="disc-body">${d.body}</div>
+  </div>`).join("");
+$$(".disc-head").forEach(h=>h.onclick=()=>h.parentElement.classList.toggle("open"));
+
+/* simulados */
+let answered={}, cats=["Todos",...new Set(QUESTIONS.map(q=>q.cat))], activeCat="Todos";
+$("#simCount").textContent=QUESTIONS.length+"q";
+$("#simFilters").innerHTML=cats.map(c=>`<button class="fbtn${c==="Todos"?" active":""}" data-c="${c}">${c}</button>`).join("");
+function renderQuiz(){
+  const list=QUESTIONS.map((q,i)=>({q,i})).filter(x=>activeCat==="Todos"||x.q.cat===activeCat);
+  $("#quizList").innerHTML=list.map(({q,i})=>`
+   <div class="q" data-i="${i}">
+     <div class="q-top"><span class="q-no">Questão ${String(i+1).padStart(2,'0')}</span><span class="q-cat">${q.cat}</span></div>
+     <div class="q-text">${q.q}</div>
+     <div class="opts">${q.o.map((o,j)=>`<div class="opt" data-j="${j}"><span class="lt">${"ABCDE"[j]}</span><span>${o}</span></div>`).join("")}</div>
+     <div class="gab"></div>
+   </div>`).join("");
+  $$(".q").forEach(card=>{
+    const i=+card.dataset.i, q=QUESTIONS[i];
+    card.querySelectorAll(".opt").forEach(opt=>opt.onclick=()=>{
+      if(answered[i]!==undefined)return;
+      const j=+opt.dataset.j; answered[i]=j;
+      card.querySelectorAll(".opt").forEach((o,k)=>{
+        o.classList.add("locked");
+        if(k===q.a)o.classList.add("correct");
+        else if(k===j)o.classList.add("wrong");
+      });
+      const ok=j===q.a, g=card.querySelector(".gab");
+      g.innerHTML=`<div class="verdict ${ok?"ok":"no"}">${ok?"✓ Correto":"✗ Incorreto — gabarito: "+"ABCDE"[q.a]}</div>${q.e}`;
+      g.classList.add("show");
+      updateScore();
+    });
+  });
+}
+function updateScore(){
+  const done=Object.keys(answered).length;
+  const right=Object.entries(answered).filter(([i,j])=>QUESTIONS[i].a===+j).length;
+  $("#scoreVal").textContent=right+"/"+done;
+  $("#simProg").style.width=(done/QUESTIONS.length*100)+"%";
+}
+$$("#simFilters .fbtn").forEach(b=>b.onclick=()=>{
+  $$("#simFilters .fbtn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); activeCat=b.dataset.c; renderQuiz();
+});
+$("#resetSim").onclick=()=>{answered={};renderQuiz();updateScore();toast("Simulado reiniciado");};
+renderQuiz();updateScore();
+
+/* flashcards */
+let fcCats=["Todos",...new Set(FLASH.map(f=>f.cat))], fcActive="Todos";
+$("#fcCount").textContent=FLASH.length;
+$("#fcFilters").innerHTML=fcCats.map(c=>`<button class="fbtn${c==="Todos"?" active":""}" data-c="${c}">${c}</button>`).join("");
+function renderFC(){
+  const list=FLASH.filter(f=>fcActive==="Todos"||f.cat===fcActive);
+  $("#fcGrid").innerHTML=list.map(f=>`
+   <div class="fc"><div class="fc-inner">
+     <div class="fc-face fc-front"><div class="fc-cat">${f.cat}</div><div class="fc-q">${f.q}</div><div class="fc-hint">clique para responder</div></div>
+     <div class="fc-face fc-back"><div class="fc-cat">${f.cat}</div><div class="fc-a">${f.a}</div><div class="fc-hint">clique para voltar</div></div>
+   </div></div>`).join("");
+  $$(".fc").forEach(c=>c.onclick=()=>c.classList.toggle("flip"));
+}
+$$("#fcFilters .fbtn").forEach(b=>b.onclick=()=>{
+  $$("#fcFilters .fbtn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); fcActive=b.dataset.c; renderFC();
+});
+renderFC();
+
+/* toast */
+let tt;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900);}
+</script>
+</body>
+</html>
